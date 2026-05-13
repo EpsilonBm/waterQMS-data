@@ -1,15 +1,15 @@
 {
   "name": "water-quality-data-layer",
   "version": "1.0.0",
-  "description": "水质检测站数据层 — OneNET 数据采集 + MySQL 存储 + REST API",
+  "description": "水质检测站数据层 — OneNET 数据采集 + SQLite 存储 + REST API",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js"
   },
   "dependencies": {
-    "express": "^4.21.0",
-    "mysql2": "^3.11.0",
-    "cors": "^2.8.5"
+    "better-sqlite3": "^11.0.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
   }
 }

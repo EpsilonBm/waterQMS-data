@@ -1,6 +1,6 @@
 /**
  * 数据层主入口
- * 功能：定时轮询 OneNET → 存入 MySQL → 提供 REST API
+ * 功能：定时轮询 OneNET → 存入 SQLite → 提供 REST API
  */
 const express = require('express');
 const cors = require('cors');
@@ -39,7 +39,7 @@ async function main() {
     await database.init(config);
   } catch (err) {
     console.error('[DB] 初始化失败:', err.message);
-    console.error('[DB] 请确认 MySQL 已启动且 config.local.js 中配置正确');
+    console.error('[DB] 请确认 config.local.js 中 sqlite.path 路径可写');
     process.exit(1);
   }
 
