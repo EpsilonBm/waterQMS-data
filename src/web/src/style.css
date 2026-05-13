@@ -1,0 +1,46 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #0a1628; color: #e0e6ed; min-height: 100vh; }
+#app { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+/* 仪表盘卡片 */
+.card { background: linear-gradient(135deg, #13203a 0%, #1a2f50 100%); border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.card h3 { font-size: 14px; color: #8899aa; margin-bottom: 8px; font-weight: 400; }
+
+/* 网格布局 */
+.dashboard { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 900px) { .dashboard { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .dashboard { grid-template-columns: repeat(2, 1fr); } }
+
+.value { font-size: 36px; font-weight: 700; }
+.value.ph { color: #4fc3f7; }
+.value.tds { color: #81c784; }
+.value.temp { color: #ff8a65; }
+.value.turb { color: #ba68c8; }
+.value.state { color: #ffd54f; font-size: 24px; }
+.unit { font-size: 14px; color: #8899aa; margin-left: 4px; }
+.range { font-size: 11px; color: #556677; margin-top: 4px; }
+
+/* 状态栏 */
+.status-bar { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #13203a 0%, #1a2f50 100%); border-radius: 12px; padding: 12px 20px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.status-dot.online { background: #4caf50; box-shadow: 0 0 8px #4caf50; }
+.status-dot.offline { background: #f44336; box-shadow: 0 0 8px #f44336; }
+
+/* 图表区 */
+.chart-section { background: linear-gradient(135deg, #13203a 0%, #1a2f50 100%); border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.3); margin-bottom: 16px; }
+.chart-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.chart-header select, .chart-header input, .chart-header button { background: #1a2f50; border: 1px solid #2a4a70; color: #e0e6ed; padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+.chart-header button { cursor: pointer; background: #1976d2; border-color: #1976d2; }
+.chart-header button:hover { background: #1565c0; }
+
+/* 配置面板 */
+.config-section { background: linear-gradient(135deg, #13203a 0%, #1a2f50 100%); border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.3); margin-bottom: 16px; }
+.config-section label { display: block; font-size: 13px; color: #8899aa; margin: 8px 0 4px; }
+.config-section input { width: 100%; max-width: 480px; background: #0d1b2e; border: 1px solid #2a4a70; color: #e0e6ed; padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+.config-section .hint { font-size: 11px; color: #556677; margin-top: 4px; }
+.config-section button { margin-top: 12px; background: #1976d2; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+
+/* 标题 */
+.header { text-align: center; padding: 16px 0; }
+.header h1 { font-size: 22px; color: #e0e6ed; }
+.header p { font-size: 13px; color: #8899aa; margin-top: 4px; }
