@@ -14,8 +14,8 @@ MCU/传感器 ──UART(TTL)──► M100M-B2 DTU ──MQTT/4G──► 移�
 - [x] 物模型配置（属性：PH、TDS、温度、浊度、浊度状况）
 - [x] DTU 任务脚本（MQTT ↔ 串口双向桥接）
 - [x] OneNET REST API 数据获取验证
-- [ ] Node.js 数据层（轮询 + MySQL 存储 + REST API）
-- [ ] Vue + ECharts Web 仪表盘
+- [x] Node.js 数据层（轮询 + MySQL 存储 + REST API）
+- [x] Vue + ECharts Web 仪表盘
 
 ## 物模型属性
 
@@ -150,7 +150,7 @@ if (strncmp(data, "GET:", 4) == 0) {
 
 ### DTU 任务脚本部署
 
-脚本文件：[src/task.lua](src/task.lua)
+脚本文件: `function/task.lua`（在项目根目录 `function/` 下，不在仓库内）
 
 **部署步骤**：
 1. 登录银尔达 DTU 配置平台
@@ -163,22 +163,119 @@ if (strncmp(data, "GET:", 4) == 0) {
 
 ---
 
+## 数据层启动（Node.js + MySQL）
+
+### 1. 环境准备
+
+```bash
+# 安装 MySQL，创建数据库
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS water_quality DEFAULT CHARSET utf8mb4;"
+
+# 安装依赖
+cd src/data-layer
+npm install
+```
+
+### 2. 配置密钥
+
+```bash
+# 复制配置模板 → 填入真实值
+cp config.example.js config.local.js
+```
+
+编辑 `config.local.js`，填入 OneNET 的 productId、deviceName、accessKey，以及 MySQL 连接信息。
+
+> `config.local.js` 已在 `.gitignore` 中，不会被提交到仓库。
+
+### 3. 启动
+
+```bash
+npm start        # 生产启动
+npm run dev      # 开发模式（文件变更自动重启）
+```
+
+服务默认监听 `http://localhost:3000`，提供以下 API：
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | /api/latest | 所有属性最新值 |
+| GET | /api/latest/:property | 单个属性最新值 |
+| GET | /api/history/:property?start=&end= | 历史数据 |
+| GET | /api/status | 设备在线状态 |
+
+---
+
+## 应用层启动（Vue + ECharts）
+
+### 1. 安装依赖
+
+```bash
+cd src/web
+npm install
+```
+
+### 2. 启动
+
+```bash
+npm run dev      # 开发服务器 (http://localhost:5173)
+npm run build    # 生产构建 (输出到 dist/)
+```
+
+Vite 已配置代理：`/api` → `http://localhost:3000`。若数据层部署在其他地址，可在页面底部的**配置面板**中修改 API 地址。
+
+### 3. 页面组成
+
+| 组件 | 说明 |
+|------|------|
+| DeviceStatus | 设备在线状态 + 最后数据时间 |
+| Dashboard | 5属性实时卡片，3秒自动刷新 |
+| HistoryChart | ECharts 历史折线图（1h/6h/24h/7d） |
+| ConfigPanel | API 地址配置入口（localStorage 持久化） |
+
+---
+
+## 密钥安全
+
+- `docs/` 目录（含 key.txt、model JSON）→ `.gitignore` 排除
+- `function/` 目录（含 task.lua）→ `.gitignore` 排除
+- `config.local.js`（真实密钥）→ `.gitignore` 排除
+- `config.example.js`（模板）→ 提交到仓库
+
 ## 文件结构
 
 ```
 水质检测站/
-├── README.md                   # 本文件
-├── docs/
-│   ├── 开发说明.md              # 开发文档 + 详细方案
-│   ├── M100M-B2.md            # DTU 硬件手册
-│   ├── 设备属性事件.md          # OneJSON 格式参考
-│   ├── 通信主题.md             # MQTT Topic 参考
-│   ├── 移动平台物模型配置实例(入门).md
-│   ├── 移动平台物模型配置实例(高级).md
-│   ├── model-6QNAK9n6Eh.json  # 物模型定义
-│   └── key.txt                # 设备密钥
+├── README.md
+├── .gitignore
+├── docs/                        # 文档 + 密钥（gitignore）
+│   ├── 开发说明.md
+│   ├── M100M-B2.md
+│   ├── key.txt                  # 设备密钥（敏感）
+│   ├── model-6QNAK9n6Eh.json
+│   └── ...
+├── function/                    # DTU 脚本（gitignore）
+│   └── task.lua
 └── src/
-    ├── task.lua                # DTU 任务脚本（已完成）
-    ├── data-layer/             # Node.js 数据层（待开发）
-    └── web/                    # Vue 前端（待开发）
+    ├── data-layer/              # Node.js 数据层
+    │   ├── package.json
+    │   ├── config.example.js    # 配置模板
+    │   ├── config.local.js      # 本地密钥（gitignore）
+    │   ├── index.js             # 主入口
+    │   ├── onenet.js            # OneNET API 封装
+    │   ├── database.js          # MySQL 操作
+    │   └── routes.js            # REST API 路由
+    └── web/                     # Vue 前端
+        ├── package.json
+        ├── vite.config.js
+        ├── index.html
+        └── src/
+            ├── App.vue
+            ├── main.js
+            ├── style.css
+            ├── utils/api.js
+            └── components/
+                ├── Dashboard.vue
+                ├── HistoryChart.vue
+                ├── DeviceStatus.vue
+                └── ConfigPanel.vue
 ```
