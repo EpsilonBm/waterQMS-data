@@ -1,5 +1,5 @@
 # 敏感信息 — 设备密钥、产品ID、IMEI
-docs/
+key.txt
 function/
 
 # 本地配置 — 包含真实密钥
