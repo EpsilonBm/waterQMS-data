@@ -24,9 +24,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import * as echarts from 'echarts';
 import { fetchHistory } from '../utils/api.js';
+import { deviceStore } from '../stores/device.js';
 
 const properties = [
   { key: 'PH', name: 'pH值' },
@@ -47,6 +48,7 @@ function getTimeRange() {
 }
 
 async function load() {
+  if (!deviceStore.currentDevice) return;
   try {
     const { start, end } = getTimeRange();
     const res = await fetchHistory(property.value, start, end);
@@ -74,11 +76,20 @@ async function load() {
   } catch (e) { /* silent */ }
 }
 
+// 监听设备切换
+watch(() => deviceStore.currentDevice?.device_name, () => {
+  load();
+});
+
 onMounted(async () => {
   await nextTick();
   if (chartDom.value) {
     chart = echarts.init(chartDom.value);
     await load();
+
+    // 监听窗口大小变化
+    const resizeObserver = new ResizeObserver(() => chart?.resize());
+    resizeObserver.observe(chartDom.value);
   }
 });
 onUnmounted(() => { chart?.dispose(); });

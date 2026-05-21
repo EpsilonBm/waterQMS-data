@@ -22,6 +22,11 @@ Thumbs.db
 *.swp
 *.swo
 
+# Electron 打包产物
+release/
+
 # 环境变量
 .env
 .env.local
+
+.playwright-mcp/

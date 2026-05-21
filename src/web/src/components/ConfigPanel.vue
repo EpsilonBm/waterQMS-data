@@ -26,7 +26,7 @@ async function save() {
     const res = await fetchStatus();
     if (res.code === 0) {
       saved.value = '连接成功';
-      setTimeout(() => location.reload(), 1500);  // 刷新页面加载新数据
+      setTimeout(() => location.reload(), 1500);
     } else {
       saved.value = '连接失败: ' + (res.msg || '未知错误');
     }

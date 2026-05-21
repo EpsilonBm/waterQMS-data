@@ -1,0 +1,56 @@
+appId: com.water-quality.monitor
+productName: 水质检测站监控
+copyright: Copyright © 2024
+
+directories:
+  output: release
+  buildResources: assets
+
+files:
+  - electron/**/*
+  - src/data-layer/**/*
+  - src/web/dist/**/*
+  - node_modules/**/*
+  - "!node_modules/.cache"
+  - "!node_modules/electron"
+  - "!node_modules/electron-builder"
+
+extraResources:
+  - from: src/data-layer/data/
+    to: data/
+    filter:
+      - "*.db"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon.png
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  installerHeaderIcon: assets/icon.ico
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 水质检测站监控
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  icon: assets/icon.icns
+  category: public.app-category.utilities
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  icon: assets/icon.png
+  category: Utility

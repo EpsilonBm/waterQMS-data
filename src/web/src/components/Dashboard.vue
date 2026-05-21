@@ -12,8 +12,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { fetchLatest } from '../utils/api.js';
+import { deviceStore } from '../stores/device.js';
 
 const data = ref({});
 
@@ -46,11 +47,19 @@ const items = computed(() => {
 
 let timer;
 async function refresh() {
+  if (!deviceStore.currentDevice) return;
   try {
     const res = await fetchLatest();
     if (res.code === 0) data.value = res.data;
   } catch (e) { /* silent */ }
 }
+
+// 监听设备切换
+watch(() => deviceStore.currentDevice?.device_name, () => {
+  data.value = {};
+  refresh();
+});
+
 onMounted(() => { refresh(); timer = setInterval(refresh, 3000); });
 onUnmounted(() => clearInterval(timer));
 </script>
